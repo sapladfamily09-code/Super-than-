@@ -1,0 +1,92 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* OFFLINE: walang external font/CDN dito. System font stack lang,
+   kaya gumagana ang buong laro kahit walang internet pagkatapos
+   ma-load ang page. Lahat ng sprite ay bundled sa build. */
+:root{
+  --sky:#38bdf8;
+  --sky-deep:#0284c7;
+  --sun:#facc15;
+  --coral:#f43f5e;
+  --grape:#7c3aed;
+  --teal:#0d9488;
+  --ink:#172554;
+  --surface:#fffbeb;
+  --grass:#22c55e;
+}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#0284c7;}
+body{font-family:ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);}
+.font-display{font-family:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold","Segoe UI",system-ui,sans-serif;letter-spacing:.01em;}
+*{-webkit-tap-highlight-color:transparent;}
+canvas{display:block;}
+.game-canvas{image-rendering:auto;}
+img{image-rendering:auto;}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-8px) rotate(1deg)}}
+@keyframes popin{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes rotate-phone{0%,30%{transform:rotate(0deg)}55%,85%{transform:rotate(90deg)}100%{transform:rotate(90deg)}}
+.animate-bob{animation:bob 2.2s ease-in-out infinite;}
+.animate-popin{animation:popin .35s cubic-bezier(.34,1.56,.64,1) both;}
+.btn-push{box-shadow:0 6px 0 rgba(0,0,0,.28);transition:transform .06s,box-shadow .06s;touch-action:none;user-select:none;-webkit-user-select:none;}
+.btn-push:active{transform:translateY(5px);box-shadow:0 1px 0 rgba(0,0,0,.28);}
+
+/* ============ TRUE FULL SCREEN LANDSCAPE ============
+   Walang kahon, walang border, walang header/footer bar, walang
+   black side bars. Canvas = buong screen edge-to-edge (100dvw x
+   100dvh); ang logical width ay sumusunod sa aspect ratio ng
+   screen (syncViewSize sa App.tsx) kaya walang stretch — mas
+   malapad na phone, mas maraming nakikita. HUD at controls ay
+   transparent overlay LANG sa ibabaw ng canvas. */
+.fullscreen-shell{width:100%;height:100%;}
+.fullscreen-shell:fullscreen{width:100dvw;height:100dvh;max-width:none;padding:0;background:linear-gradient(to bottom,#2563eb,#38bdf8,#34d399);}
+.game-stage{position:absolute;inset:0;}
+.game-canvas{position:absolute;inset:0;width:100%;height:100%;}
+
+/* HUD overlay sa itaas: maliit, hindi kumakain ng taas ng laro */
+.hud-bar{
+  padding:max(6px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) 0 max(8px,env(safe-area-inset-left,0px));
+  flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;pointer-events:none;
+}
+.hud-bar::-webkit-scrollbar{display:none;}
+.hud-bar>*{flex-shrink:0;}
+.hud-bar button{pointer-events:auto;}
+
+/* Controls overlay: joystick baba-kaliwa, TALON/PANA/PITO baba-kanan */
+.touch-controls{
+  padding:0 max(10px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));
+  pointer-events:none;
+}
+.touch-controls>*{pointer-events:auto;}
+.touch-controls .joy-base{width:clamp(96px,34dvh,156px);height:clamp(96px,34dvh,156px);opacity:.92;}
+.touch-controls .joy-knob{width:clamp(48px,17dvh,76px);height:clamp(48px,17dvh,76px);}
+.touch-controls .btn-talon{width:clamp(80px,28dvh,128px);height:clamp(80px,28dvh,128px);opacity:.95;}
+.touch-controls .btn-pana{width:clamp(68px,24dvh,112px);height:clamp(68px,24dvh,112px);opacity:.95;}
+.touch-controls .btn-pito{height:clamp(42px,13dvh,56px);width:clamp(78px,24dvh,104px);opacity:.95;}
+
+/* Maikling landscape (cellphone nakatagilid): siksikin ang menu
+   para kasya ang title + characters + malaking MAGLARO. */
+@media (orientation:landscape) and (max-height:540px){
+  .menu-overlay{padding-top:32px;padding-bottom:6px;gap:2px;}
+  .menu-chars img{max-height:17dvh;}
+  .menu-extra{display:none;}
+}
+@media (orientation:landscape){
+  .menu-overlay{padding-top:38px;}
+}
+
+/* ============ PORTRAIT: FULL-SCREEN rotate prompt ============
+   Sakop ang buong screen, walang tiny preview. pointer-events
+   none kaya ang tap ay dumidiretso sa MAGLARO (fullscreen +
+   landscape lock). Pag ni-rotate, kusang nawawala at lumalawak
+   ang laro sa buong screen. */
+.rotate-hint{display:none;}
+@media (orientation:portrait){
+  .rotate-hint{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+    position:absolute;inset:0;z-index:70;pointer-events:none;
+    padding:24px;text-align:center;
+    background:linear-gradient(to bottom,#1d4ed8,#0284c7 55%,#059669);
+  }
+  .rotate-phone{display:inline-flex;flex-shrink:0;color:#fde047;animation:rotate-phone 1.8s ease-in-out infinite;}
+}
